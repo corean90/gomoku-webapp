@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jiho-jaeha-gomoku-v1';
+const CACHE_NAME = 'jiho-jaeha-gomoku-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
