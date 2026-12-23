@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>지호 &amp; 재하 오목</title>
+  <meta name="description" content="지호와 재하의 신나는 나무 오목판 게임! 모바일과 태블릿에서 바로 즐겨요." />
+  <meta property="og:title" content="지호 &amp; 재하 오목" />
+  <meta property="og:description" content="지호와 재하의 신나는 나무 오목판 게임! 모바일에서도 바로 한판!" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#C48A3A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="지호재하 오목" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg-top: #FFF7EA;
+      --bg-bottom: #F2DFBE;
+      --wood-outer: #9E6428;
+      --wood-mid: #C48A3A;
+      --wood-light: #E8BA73;
+      --card-bg: rgba(255, 252, 245, 0.94);
+      --card-border: rgba(158, 100, 40, 0.22);
+      --ink: #3D2612;
+      --ink-soft: #755331;
+      --accent: #E8961E;
+      --accent-glow: rgba(244, 178, 51, 0.65);
+      --btn-bg: #FFF9EE;
+      --btn-shadow: 0 3px 0 #CFA468, 0 5px 12px rgba(96, 56, 16, 0.14);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.85), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(255, 224, 160, 0.5), transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      touch-action: manipulation;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header Title */
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #D99E4E, #A3672C);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(96, 56, 16, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .turn-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #6B4112;
+      background: rgba(255, 232, 179, 0.85);
+      border: 1px solid rgba(196, 138, 58, 0.4);
+      border-radius: 999px;
+      padding: 5px 11px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(158, 100, 40, 0.12);
+    }
+
+    /* Player Header Cards */
+    .players-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 2.5px solid var(--card-border);
+      border-radius: 18px;
+      padding: 8px 10px;
+      box-shadow: 0 4px 12px rgba(96, 56, 16, 0.1);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+      cursor: pointer;
+    }
+
+    .player-card.active {
+      border-color: #F4A922;
+      background: linear-gradient(145deg, #FFFDF7, #FFF1CD);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 0 0 4px rgba(244, 178, 51, 0.28),
+        0 8px 20px rgba(212, 136, 20, 0.28);
+      animation: turnPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes turnPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 3px rgba(244, 178, 51, 0.26),
+          0 8px 18px rgba(212, 136, 20, 0.26);
+      }
+      50% {
+        box-shadow:
+          0 0 0 6px rgba(244, 178, 51, 0.42),
+          0 10px 24px rgba(212, 136, 20, 0.36);
+      }
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+    }
+
+    .avatar-img, .avatar-bot {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid #D9AC70;
+      background: #F5E2C3;
+      display: block;
+    }
+
+    .player-card.active .avatar-img,
+    .player-card.active .avatar-bot {
+      border-color: #F4A922;
+    }
+
+    .avatar-bot {
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #EAF4FF, #CFE4FF);
+      border-color: #7BAEE8;
+    }
+
+    .avatar-bot svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .stone-dot-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 2px solid #FFFDF7;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+    }
+
+    .stone-dot-badge.black {
+      background: radial-gradient(circle at 32% 30%, #686E78 0%, #26292E 48%, #101214 100%);
+    }
+
+    .stone-dot-badge.white {
+      background: radial-gradient(circle at 34% 30%, #FFFFFF 0%, #F2EFE8 60%, #CFC7B8 100%);
+      border-color: #C7B293;
+    }
+
+    .player-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .player-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .player-name {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-turn-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #8A4D00;
+      background: #FFD873;
+      padding: 1px 5px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .player-card.active .player-turn-tag {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .player-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .win-badge {
+      color: #9A5508;
+      background: rgba(255, 224, 152, 0.7);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .vs-badge {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #8C6030;
+      background: rgba(255, 248, 232, 0.9);
+      border: 1.5px solid rgba(158, 100, 40, 0.22);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(96, 56, 16, 0.1);
+    }
+
+    /* Mode / Size Segmented Bar */
+    .options-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(158, 100, 40, 0.12);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid rgba(158, 100, 40, 0.14);
+    }
+
+    .segmented.grow {
+      flex: 1;
+    }
+
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .segmented button.selected {
+      background: #FFFDF8;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(96, 56, 16, 0.18);
+    }
+
+    .ai-subbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 250, 238, 0.78);
+      border: 1px solid rgba(158, 100, 40, 0.18);
+      border-radius: 14px;
+      padding: 5px 8px;
+    }
+
+    .ai-subbar.show {
+      display: flex;
+    }
+
+    .ai-subbar-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    /* Wood Board Container */
+    .board-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #BF833C 0%, #9E6428 55%, #814D1B 100%);
+      box-shadow:
+        0 10px 26px rgba(82, 46, 12, 0.28),
+        inset 0 2px 3px rgba(255, 226, 173, 0.45),
+        inset 0 -3px 6px rgba(60, 30, 8, 0.35);
+      touch-action: manipulation;
+    }
+
+    .board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(68, 38, 10, 0.28);
+      background: #E8BA73;
+    }
+
+    canvas#board {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* Kid-Friendly Controls */
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1.5px solid rgba(158, 100, 40, 0.28);
+      background: var(--btn-bg);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 9px 4px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: var(--btn-shadow);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .ctrl-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: #7A4B1A;
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #CFA468, 0 2px 6px rgba(96, 56, 16, 0.14);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      box-shadow: 0 1px 0 rgba(180, 146, 98, 0.4);
+    }
+
+    .ctrl-btn.sound-off {
+      background: #EFE4D2;
+      color: #846A4D;
+    }
+
+    /* Footer */
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 0;
+      font-size: 0.72rem;
+      color: #8D6A43;
+      font-weight: 600;
+    }
+
+    .reset-score-btn {
+      border: none;
+      background: transparent;
+      color: #9A7144;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: rgba(58, 36, 16, 0.94);
+      color: #FFF7E8;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(42, 22, 6, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-action {
+      border: none;
+      background: #FFD05A;
+      color: #4A2906;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Win Celebration Modal */
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(48, 28, 10, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .win-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFF2D4 100%);
+      border: 3px solid #F2B642;
+      border-radius: 26px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow:
+        0 18px 44px rgba(60, 32, 8, 0.35),
+        0 0 0 6px rgba(255, 224, 130, 0.28);
+      animation: popIn 0.32s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.76) translateY(18px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .win-crown {
+      font-size: 2rem;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .win-avatars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+
+    .win-avatar-img {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #F4A922;
+      box-shadow: 0 8px 20px rgba(196, 128, 20, 0.32);
+      background: #F5E2C3;
+    }
+
+    .win-avatar-img.draw-pair {
+      width: 82px;
+      height: 82px;
+    }
+
+    .win-bot-circle {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      border: 4px solid #6AA2E8;
+      background: linear-gradient(145deg, #EAF4FF, #C7E0FF);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(66, 122, 186, 0.28);
+    }
+
+    .win-bot-circle svg {
+      width: 60px;
+      height: 60px;
+    }
+
+    .win-title {
+      margin: 0 0 6px;
+      font-size: 1.68rem;
+      font-weight: 900;
+      color: #5C3004;
+      letter-spacing: -0.02em;
+    }
+
+    .win-sub {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #82582C;
+    }
+
+    .win-score-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(196, 138, 58, 0.24);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .win-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1.4;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #4D2800;
+      background: linear-gradient(180deg, #FFE07D 0%, #F5B42A 100%);
+      box-shadow: 0 4px 0 #C78210, 0 8px 18px rgba(199, 130, 16, 0.28);
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #C78210;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      border: 2px solid rgba(158, 100, 40, 0.28);
+      border-radius: 16px;
+      padding: 13px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      background: #FFFDF8;
+      cursor: pointer;
+    }
+
+    @media (max-width: 380px) {
+      .player-card {
+        padding: 7px 8px;
+        gap: 7px;
+      }
+      .avatar-wrap, .avatar-img, .avatar-bot {
+        width: 44px;
+        height: 44px;
+      }
+      .player-name {
+        font-size: 0.92rem;
+      }
+      .ctrl-btn {
+        font-size: 0.72rem;
+        padding: 8px 3px;
+      }
+      .board-frame {
+        padding: 8px;
+      }
+    }
+
+    @media (min-width: 720px) {
+      body {
+        justify-content: center;
+      }
+      .app {
+        max-width: 580px;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="title-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="4" fill="#F0C478" stroke="#6E4116" stroke-width="1.6"/>
+            <path d="M2 8h20M2 16h20M8 2v20M16 2v20" stroke="#7A4C1E" stroke-width="1.1" opacity="0.7"/>
+            <circle cx="8" cy="8" r="2.7" fill="#1F2328"/>
+            <circle cx="16" cy="16" r="2.7" fill="#FFFFFF" stroke="#B6A58A" stroke-width="0.8"/>
+            <circle cx="16" cy="8" r="2.7" fill="#1F2328"/>
+            <circle cx="8" cy="16" r="2.7" fill="#FFFFFF" stroke="#B6A58A" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <h1>지호 &amp; 재하 오목</h1>
+      </div>
+      <div class="turn-pill" id="statusPill">흑돌 먼저!</div>
+    </header>
+
+    <!-- Player Header Cards -->
+    <section class="players-row" aria-label="플레이어 정보">
+      <div class="player-card" id="cardLeft" role="button" tabindex="0" aria-label="왼쪽 플레이어">
+        <div class="avatar-wrap" id="avatarLeftWrap">
+          <img id="avatarLeftImg" class="avatar-img" alt="지호" />
+          <span class="stone-dot-badge black" id="badgeLeft"></span>
+        </div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span class="player-name" id="nameLeft">지호</span>
+            <span class="player-turn-tag" id="turnTagLeft">차례!</span>
+          </div>
+          <div class="player-sub">
+            <span id="stoneLabelLeft">흑돌</span>
+            <span class="win-badge" id="scoreLeft">0승</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vs-badge" aria-hidden="true">VS</div>
+
+      <div class="player-card" id="cardRight" role="button" tabindex="0" aria-label="오른쪽 플레이어">
+        <div class="avatar-wrap" id="avatarRightWrap">
+          <img id="avatarRightImg" class="avatar-img" alt="재하" />
+          <span class="stone-dot-badge white" id="badgeRight"></span>
+        </div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span class="player-name" id="nameRight">재하</span>
+            <span class="player-turn-tag" id="turnTagRight">차례!</span>
+          </div>
+          <div class="player-sub">
+            <span id="stoneLabelRight">백돌</span>
+            <span class="win-badge" id="scoreRight">0승</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode & Board Size Toggles -->
+    <section class="options-panel" aria-label="게임 설정">
+      <div class="options-row">
+        <div class="segmented grow" role="tablist" aria-label="대결 모드">
+          <button type="button" id="modePvpBtn" class="selected">지호 vs 재하</button>
+          <button type="button" id="modeAiBtn">컴퓨터와 대결</button>
+        </div>
+        <div class="segmented" role="tablist" aria-label="오목판 크기">
+          <button type="button" id="size13Btn" class="selected">13×13</button>
+          <button type="button" id="size15Btn">15×15</button>
+        </div>
+      </div>
+
+      <div class="ai-subbar" id="aiSubbar">
+        <div style="display:flex;align-items:center;gap:5px;">
+          <span class="ai-subbar-label">누가 할까?</span>
+          <div class="segmented" role="tablist" aria-label="내 캐릭터">
+            <button type="button" id="pickJihoBtn" class="selected">지호</button>
+            <button type="button" id="pickJaehaBtn">재하</button>
+          </div>
+        </div>
+        <div class="segmented" role="tablist" aria-label="컴퓨터 난이도">
+          <button type="button" id="diffEasyBtn">쉬움</button>
+          <button type="button" id="diffMedBtn" class="selected">보통</button>
+          <button type="button" id="diffHardBtn">어려움</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gomoku Board -->
+    <section class="board-frame" aria-label="오목판">
+      <div class="board-inner">
+        <canvas id="board" aria-label="오목판 캔버스"></canvas>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls-row" aria-label="게임 버튼">
+      <button type="button" class="ctrl-btn" id="undoBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14L4 9l5-5"/>
+          <path d="M4 9h11a5 5 0 0 1 0 10h-3"/>
+        </svg>
+        <span>한 수 무르기</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="newGameBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <path d="M21 3v6h-6"/>
+        </svg>
+        <span>새 게임</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="swapBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 7h12l-3-3"/>
+          <path d="M17 17H5l3 3"/>
+        </svg>
+        <span>돌 색 바꾸기</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="soundBtn">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <span id="soundLabel">소리 ON</span>
+      </button>
+    </section>
+
+    <footer class="footer-row">
+      <span id="moveCountText">0수 진행 중</span>
+      <button type="button" class="reset-score-btn" id="resetScoreBtn">누적 점수 초기화</button>
+    </footer>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" class="toast-action" id="toastAction" style="display:none;">되돌리기</button>
+  </div>
+
+  <!-- Win Celebration Modal -->
+  <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-card">
+      <div class="win-crown" id="winCrown">🏆</div>
+      <div class="win-avatars" id="winAvatars"></div>
+      <h2 class="win-title" id="winTitle">지호 승리!</h2>
+      <p class="win-sub" id="winSub">5개를 나란히 연결했어요!</p>
+      <div class="win-score-strip" id="winScoreStrip"></div>
+      <div class="win-actions">
+        <button type="button" class="btn-secondary" id="viewBoardBtn">보드 보기</button>
+        <button type="button" class="btn-primary" id="playAgainBtn">다시 한판!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // Embedded real nephew avatars (base64 JPEG data URIs)
+    const AVATARS = {
+      jiho: 'data:image/jpeg;base64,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',
+      jaeha: 'data:image/jpeg;base64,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'
+    };
+
+    const BOT_SVG = `
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <line x1="32" y1="8" x2="32" y2="17" stroke="#4D82C4" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="32" cy="8" r="4.5" fill="#FFB938"/>
+        <rect x="13" y="18" width="38" height="32" rx="12" fill="#FFFFFF" stroke="#4D82C4" stroke-width="3.5"/>
+        <circle cx="24.5" cy="33" r="4.2" fill="#2A548A"/>
+        <circle cx="39.5" cy="33" r="4.2" fill="#2A548A"/>
+        <circle cx="23.2" cy="31.6" r="1.4" fill="#FFFFFF"/>
+        <circle cx="38.2" cy="31.6" r="1.4" fill="#FFFFFF"/>
+        <path d="M25 42c2.2 2.4 11.8 2.4 14 0" stroke="#4D82C4" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const STORAGE_KEY = 'jiho_jaeha_gomoku_v1';
+    const BLACK = 1;
+    const WHITE = 2;
+
+    const DEFAULT_STATS = {
+      jiho: 0,
+      jaeha: 0,
+      bot: 0
+    };
+
+    const state = {
+      size: 13,               // 13 (default) or 15
+      mode: 'pvp',            // 'pvp' or 'ai'
+      humanKid: 'jiho',       // 'jiho' or 'jaeha' when mode === 'ai'
+      aiDiff: 'medium',       // 'easy' | 'medium' | 'hard'
+      blackOwner: 'jiho',     // In PvP: 'jiho' | 'jaeha'. In AI: 'jiho' | 'jaeha' | 'bot'
+      soundOn: true,
+      board: [],
+      moves: [],              // [{r, c, color}]
+      turn: BLACK,
+      gameOver: false,
+      winnerColor: 0,
+      winLine: [],            // [{r, c}, ...]
+      aiThinking: false,
+      hoverCell: null,
+      stats: { ...DEFAULT_STATS }
+    };
+
+    let aiTimer = null;
+    let savedSnapshot = null;
+    let toastTimer = null;
+    let resetConfirmUntil = 0;
+    let winAnimRaf = null;
+    let woodCanvas = null;
+    let woodSizePx = 0;
+
+    // Elements
+    const canvas = document.getElementById('board');
+    const ctx = canvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confetti');
+    const cctx = confettiCanvas.getContext('2d');
+
+    const statusPill = document.getElementById('statusPill');
+    const moveCountText = document.getElementById('moveCountText');
+
+    const cardLeft = document.getElementById('cardLeft');
+    const cardRight = document.getElementById('cardRight');
+    const avatarLeftWrap = document.getElementById('avatarLeftWrap');
+    const avatarRightWrap = document.getElementById('avatarRightWrap');
+    const badgeLeft = document.getElementById('badgeLeft');
+    const badgeRight = document.getElementById('badgeRight');
+    const nameLeft = document.getElementById('nameLeft');
+    const nameRight = document.getElementById('nameRight');
+    const stoneLabelLeft = document.getElementById('stoneLabelLeft');
+    const stoneLabelRight = document.getElementById('stoneLabelRight');
+    const scoreLeft = document.getElementById('scoreLeft');
+    const scoreRight = document.getElementById('scoreRight');
+    const turnTagLeft = document.getElementById('turnTagLeft');
+    const turnTagRight = document.getElementById('turnTagRight');
+
+    const modePvpBtn = document.getElementById('modePvpBtn');
+    const modeAiBtn = document.getElementById('modeAiBtn');
+    const size13Btn = document.getElementById('size13Btn');
+    const size15Btn = document.getElementById('size15Btn');
+    const aiSubbar = document.getElementById('aiSubbar');
+    const pickJihoBtn = document.getElementById('pickJihoBtn');
+    const pickJaehaBtn = document.getElementById('pickJaehaBtn');
+    const diffEasyBtn = document.getElementById('diffEasyBtn');
+    const diffMedBtn = document.getElementById('diffMedBtn');
+    const diffHardBtn = document.getElementById('diffHardBtn');
+
+    const undoBtn = document.getElementById('undoBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const soundOnIcon = document.getElementById('soundOnIcon');
+    const soundOffIcon = document.getElementById('soundOffIcon');
+    const soundLabel = document.getElementById('soundLabel');
+    const resetScoreBtn = document.getElementById('resetScoreBtn');
+
+    const toastEl = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    const toastAction = document.getElementById('toastAction');
+
+    const winModal = document.getElementById('winModal');
+    const winCrown = document.getElementById('winCrown');
+    const winAvatars = document.getElementById('winAvatars');
+    const winTitle = document.getElementById('winTitle');
+    const winSub = document.getElementById('winSub');
+    const winScoreStrip = document.getElementById('winScoreStrip');
+    const viewBoardBtn = document.getElementById('viewBoardBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    // Persistence
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.stats) {
+            state.stats.jiho = Math.max(0, Number(parsed.stats.jiho) || 0);
+            state.stats.jaeha = Math.max(0, Number(parsed.stats.jaeha) || 0);
+            state.stats.bot = Math.max(0, Number(parsed.stats.bot) || 0);
+          }
+          if (typeof parsed.soundOn === 'boolean') state.soundOn = parsed.soundOn;
+          if (parsed.size === 13 || parsed.size === 15) state.size = parsed.size;
+        }
+      } catch (_) {}
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          stats: state.stats,
+          soundOn: state.soundOn,
+          size: state.size
+        }));
+      } catch (_) {}
+    }
+
+    // Audio (Web Audio API)
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playWoodClick(isBlack) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+
+      // Crisp wood tap body
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      const baseFreq = isBlack ? 520 : 620;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.055);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+
+      // Tiny bright transient click
+      const bufSize = Math.floor(ac.sampleRate * 0.025);
+      const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.22));
+      }
+      const noise = ac.createBufferSource();
+      noise.buffer = buf;
+      const filter = ac.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(isBlack ? 1850 : 2250, now);
+      filter.Q.value = 1.8;
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.22, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+      noise.connect(filter);
+      filter.connect(ng);
+      ng.connect(ac.destination);
+      noise.start(now);
+    }
+
+    function playUndoPop() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    }
+
+    function playWinFanfare() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.11;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + (idx === 3 ? 0.55 : 0.24));
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.6);
+      });
+    }
+
+    function playDrawChime() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      [440, 392, 392].forEach((freq, idx) => {
+        const t = now + idx * 0.14;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      });
+    }
+
+    // Player identity helpers
+    function getPlayers() {
+      if (state.mode === 'pvp') {
+        return { left: 'jiho', right: 'jaeha' };
+      }
+      return { left: state.humanKid, right: 'bot' };
+    }
+
+    function ownerOfColor(color) {
+      const { left, right } = getPlayers();
+      if (color === BLACK) return state.blackOwner;
+      return state.blackOwner === left ? right : left;
+    }
+
+    function colorOfOwner(owner) {
+      return state.blackOwner === owner ? BLACK : WHITE;
+    }
+
+    function displayName(owner) {
+      if (owner === 'jiho') return '지호';
+      if (owner === 'jaeha') return '재하';
+      return '컴퓨터';
+    }
+
+    function ensureValidBlackOwner() {
+      const { left, right } = getPlayers();
+      if (state.blackOwner !== left && state.blackOwner !== right) {
+        state.blackOwner = left;
+      }
+    }
+
+    // Toast
+    function showToast(msg, actionLabel, onAction, duration = 2600) {
+      clearTimeout(toastTimer);
+      toastText.textContent = msg;
+      if (actionLabel && onAction) {
+        toastAction.style.display = 'inline-block';
+        toastAction.textContent = actionLabel;
+        toastAction.onclick = () => {
+          onAction();
+          hideToast();
+        };
+      } else {
+        toastAction.style.display = 'none';
+        toastAction.onclick = null;
+      }
+      toastEl.classList.add('show');
+      toastTimer = setTimeout(hideToast, duration);
+    }
+
+    function hideToast() {
+      toastEl.classList.remove('show');
+    }
+
+    // Board Setup
+    function createEmptyBoard(n) {
+      return Array.from({ length: n }, () => Array(n).fill(0));
+    }
+
+    function resetBoard(clearSaved = true) {
+      clearTimeout(aiTimer);
+      state.aiThinking = false;
+      state.board = createEmptyBoard(state.size);
+      state.moves = [];
+      state.turn = BLACK;
+      state.gameOver = false;
+      state.winnerColor = 0;
+      state.winLine = [];
+      state.hoverCell = null;
+      if (clearSaved) savedSnapshot = null;
+      stopConfetti();
+      winModal.classList.remove('show');
+      ensureValidBlackOwner();
+      updateUI();
+      drawBoard();
+      maybeTriggerAi();
+    }
+
+    // UI Sync
+    function renderAvatar(wrap, owner, badgeEl) {
+      const existing = wrap.querySelector('.avatar-img, .avatar-bot');
+      if (owner === 'bot') {
+        if (!existing || !existing.classList.contains('avatar-bot')) {
+          if (existing) existing.remove();
+          const div = document.createElement('div');
+          div.className = 'avatar-bot';
+          div.innerHTML = BOT_SVG;
+          wrap.insertBefore(div, badgeEl);
+        }
+      } else {
+        if (!existing || existing.tagName !== 'IMG') {
+          if (existing) existing.remove();
+          const img = document.createElement('img');
+          img.className = 'avatar-img';
+          img.src = AVATARS[owner];
+          img.alt = displayName(owner);
+          wrap.insertBefore(img, badgeEl);
+        } else if (existing.src !== AVATARS[owner]) {
+          existing.src = AVATARS[owner];
+          existing.alt = displayName(owner);
+        }
+      }
+    }
+
+    function updateUI() {
+      ensureValidBlackOwner();
+      const { left, right } = getPlayers();
+      const leftColor = colorOfOwner(left);
+      const rightColor = colorOfOwner(right);
+      const activeOwner = ownerOfColor(state.turn);
+
+      renderAvatar(avatarLeftWrap, left, badgeLeft);
+      renderAvatar(avatarRightWrap, right, badgeRight);
+
+      nameLeft.textContent = displayName(left);
+      nameRight.textContent = displayName(right);
+
+      badgeLeft.className = 'stone-dot-badge ' + (leftColor === BLACK ? 'black' : 'white');
+      badgeRight.className = 'stone-dot-badge ' + (rightColor === BLACK ? 'black' : 'white');
+
+      stoneLabelLeft.textContent = leftColor === BLACK ? '흑돌' : '백돌';
+      stoneLabelRight.textContent = rightColor === BLACK ? '흑돌' : '백돌';
+
+      scoreLeft.textContent = `${state.stats[left] || 0}승`;
+      scoreRight.textContent = `${state.stats[right] || 0}승`;
+
+      const leftActive = !state.gameOver && activeOwner === left;
+      const rightActive = !state.gameOver && activeOwner === right;
+      cardLeft.classList.toggle('active', leftActive);
+      cardRight.classList.toggle('active', rightActive);
+
+      turnTagLeft.textContent = '차례!';
+      turnTagRight.textContent = (state.mode === 'ai' && state.aiThinking) ? '생각 중' : '차례!';
+
+      // Status pill
+      if (state.gameOver) {
+        if (state.winnerColor === 0) {
+          statusPill.textContent = '무승부!';
+        } else {
+          statusPill.textContent = `${displayName(ownerOfColor(state.winnerColor))} 승리!`;
+        }
+      } else if (state.moves.length === 0) {
+        statusPill.textContent = `${displayName(activeOwner)}(흑돌) 먼저!`;
+      } else if (state.aiThinking) {
+        statusPill.textContent = '컴퓨터 생각 중...';
+      } else {
+        const stoneStr = state.turn === BLACK ? '흑돌' : '백돌';
+        statusPill.textContent = `${displayName(activeOwner)}(${stoneStr}) 차례`;
+      }
+
+      // Controls & Toggles
+      modePvpBtn.classList.toggle('selected', state.mode === 'pvp');
+      modeAiBtn.classList.toggle('selected', state.mode === 'ai');
+      size13Btn.classList.toggle('selected', state.size === 13);
+      size15Btn.classList.toggle('selected', state.size === 15);
+      aiSubbar.classList.toggle('show', state.mode === 'ai');
+
+      pickJihoBtn.classList.toggle('selected', state.humanKid === 'jiho');
+      pickJaehaBtn.classList.toggle('selected', state.humanKid === 'jaeha');
+      diffEasyBtn.classList.toggle('selected', state.aiDiff === 'easy');
+      diffMedBtn.classList.toggle('selected', state.aiDiff === 'medium');
+      diffHardBtn.classList.toggle('selected', state.aiDiff === 'hard');
+
+      const canUndo = state.moves.length > 0 && !(state.mode === 'ai' && state.moves.length === 1 && ownerOfColor(state.moves[0].color) === 'bot');
+      undoBtn.disabled = !canUndo;
+
+      soundBtn.classList.toggle('sound-off', !state.soundOn);
+      soundOnIcon.style.display = state.soundOn ? 'block' : 'none';
+      soundOffIcon.style.display = state.soundOn ? 'none' : 'block';
+      soundLabel.textContent = state.soundOn ? '소리 ON' : '소리 OFF';
+
+      moveCountText.textContent = `${state.moves.length}수 진행 중`;
+    }
+
+    // Geometry & Wood Grain Texture
+    function getBoardMetrics() {
+      const cssW = canvas.clientWidth || 320;
+      const n = state.size;
+      const pad = Math.max(16, cssW * 0.058);
+      const gridSpan = cssW - pad * 2;
+      const step = gridSpan / (n - 1);
+      return { cssW, n, pad, gridSpan, step };
+    }
+
+    function ensureWoodTexture(sizePx) {
+      if (woodCanvas && woodSizePx === sizePx) return woodCanvas;
+      woodSizePx = sizePx;
+      woodCanvas = document.createElement('canvas');
+      woodCanvas.width = sizePx;
+      woodCanvas.height = sizePx;
+      const wctx = woodCanvas.getContext('2d');
+
+      // Warm honey-kayawood gradient
+      const grad = wctx.createLinearGradient(0, 0, sizePx, sizePx);
+      grad.addColorStop(0, '#F1CA86');
+      grad.addColorStop(0.5, '#E7B96E');
+      grad.addColorStop(1, '#DCAA5E');
+      wctx.fillStyle = grad;
+      wctx.fillRect(0, 0, sizePx, sizePx);
+
+      // Subtle wavy organic grain lines
+      const lines = Math.floor(sizePx / 6.5);
+      for (let i = 0; i < lines; i++) {
+        const y0 = (i / lines) * sizePx;
+        wctx.beginPath();
+        const phase = i * 0.55;
+        const amp = 1.8 + (i % 4) * 0.7;
+        for (let x = 0; x <= sizePx; x += 12) {
+          const y = y0 + Math.sin(x * 0.013 + phase) * amp + Math.cos(x * 0.005 - phase) * 1.1;
+          if (x === 0) wctx.moveTo(x, y);
+          else wctx.lineTo(x, y);
+        }
+        wctx.strokeStyle = i % 3 === 0 ? 'rgba(138, 86, 30, 0.09)' : 'rgba(255, 236, 195, 0.09)';
+        wctx.lineWidth = i % 4 === 0 ? 2.2 : 1.2;
+        wctx.stroke();
+      }
+      return woodCanvas;
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const cssW = canvas.parentElement.clientWidth;
+      if (!cssW) return;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssW * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawBoard();
+    }
+
+    function getStarPoints(n) {
+      if (n === 13) return [[3, 3], [9, 3], [6, 6], [3, 9], [9, 9]];
+      return [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]];
+    }
+
+    function drawStone(c, x, y, r, color, alpha = 1) {
+      c.save();
+      c.globalAlpha = alpha;
+
+      // Drop shadow
+      c.beginPath();
+      c.arc(x + r * 0.1, y + r * 0.18, r * 0.96, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(54, 30, 8, 0.34)';
+      c.fill();
+
+      // Stone body
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      if (color === BLACK) {
+        const g = c.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r * 1.05);
+        g.addColorStop(0, '#6B727E');
+        g.addColorStop(0.28, '#2C3037');
+        g.addColorStop(0.75, '#15171A');
+        g.addColorStop(1, '#08090B');
+        c.fillStyle = g;
+        c.fill();
+
+        // Crisp specular highlight
+        c.beginPath();
+        c.ellipse(x - r * 0.3, y - r * 0.34, r * 0.28, r * 0.18, -0.55, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        c.fill();
+      } else {
+        const g = c.createRadialGradient(x - r * 0.32, y - r * 0.34, r * 0.08, x, y, r * 1.06);
+        g.addColorStop(0, '#FFFFFF');
+        g.addColorStop(0.55, '#F5F2EB');
+        g.addColorStop(0.88, '#DDD5C7');
+        g.addColorStop(1, '#BEB29D');
+        c.fillStyle = g;
+        c.fill();
+        c.strokeStyle = 'rgba(130, 108, 82, 0.35)';
+        c.lineWidth = Math.max(0.8, r * 0.05);
+        c.stroke();
+
+        c.beginPath();
+        c.ellipse(x - r * 0.28, y - r * 0.34, r * 0.26, r * 0.16, -0.55, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        c.fill();
+      }
+
+      c.restore();
+    }
+
+    function drawBoard(ts = 0) {
+      const { cssW, n, pad, step } = getBoardMetrics();
+      if (!cssW) return;
+
+      // Wood grain background
+      const tex = ensureWoodTexture(Math.max(256, Math.round(cssW)));
+      ctx.drawImage(tex, 0, 0, cssW, cssW);
+
+      // Subtle inner vignette
+      const vig = ctx.createRadialGradient(cssW / 2, cssW / 2, cssW * 0.32, cssW / 2, cssW / 2, cssW * 0.72);
+      vig.addColorStop(0, 'rgba(255, 245, 220, 0.05)');
+      vig.addColorStop(1, 'rgba(110, 62, 16, 0.14)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, cssW, cssW);
+
+      // Crisp gridlines
+      ctx.strokeStyle = 'rgba(84, 50, 18, 0.82)';
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < n; i++) {
+        const p = pad + i * step;
+        // horizontal
+        ctx.beginPath();
+        ctx.moveTo(pad, p);
+        ctx.lineTo(cssW - pad, p);
+        ctx.stroke();
+        // vertical
+        ctx.beginPath();
+        ctx.moveTo(p, pad);
+        ctx.lineTo(p, cssW - pad);
+        ctx.stroke();
+      }
+
+      // Slightly stronger outer grid border
+      ctx.strokeStyle = 'rgba(72, 42, 14, 0.92)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pad, pad, cssW - pad * 2, cssW - pad * 2);
+
+      // Star points
+      ctx.fillStyle = 'rgba(66, 38, 12, 0.92)';
+      const starR = Math.max(2.6, step * 0.12);
+      for (const [sr, sc] of getStarPoints(n)) {
+        ctx.beginPath();
+        ctx.arc(pad + sc * step, pad + sr * step, starR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Hover preview (desktop only)
+      const stoneR = step * 0.445;
+      if (!state.gameOver && !state.aiThinking && state.hoverCell) {
+        const { r, c } = state.hoverCell;
+        if (state.board[r][c] === 0) {
+          drawStone(ctx, pad + c * step, pad + r * step, stoneR, state.turn, 0.36);
+        }
+      }
+
+      // Placed stones
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const val = state.board[r][c];
+          if (val !== 0) {
+            drawStone(ctx, pad + c * step, pad + r * step, stoneR, val, 1);
+          }
+        }
+      }
+
+      // Last move indicator dot
+      if (state.moves.length > 0 && state.winLine.length === 0) {
+        const last = state.moves[state.moves.length - 1];
+        const lx = pad + last.c * step;
+        const ly = pad + last.r * step;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lx, ly, Math.max(3.6, stoneR * 0.24), 0, Math.PI * 2);
+        ctx.fillStyle = last.color === BLACK ? '#FF6B4A' : '#E54428';
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Golden glowing highlight across winning 5-in-a-row line
+      if (state.winLine.length >= 5) {
+        const pulse = 0.5 + 0.5 * Math.sin(ts * 0.008);
+        const first = state.winLine[0];
+        const last = state.winLine[state.winLine.length - 1];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pad + first.c * step, pad + first.r * step);
+        ctx.lineTo(pad + last.c * step, pad + last.r * step);
+        ctx.strokeStyle = `rgba(255, 214, 68, ${0.42 + pulse * 0.32})`;
+        ctx.lineWidth = stoneR * 0.65;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        for (const pt of state.winLine) {
+          const wx = pad + pt.c * step;
+          const wy = pad + pt.r * step;
+          ctx.beginPath();
+          ctx.arc(wx, wy, stoneR + 2.5 + pulse * 2.2, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 208, 40, ${0.85 + pulse * 0.15})`;
+          ctx.lineWidth = 3.6;
+          ctx.shadowColor = '#FFD43B';
+          ctx.shadowBlur = 12 + pulse * 10;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function startWinPulse() {
+      cancelAnimationFrame(winAnimRaf);
+      const tick = (ts) => {
+        if (!state.gameOver || state.winLine.length < 5) return;
+        drawBoard(ts);
+        winAnimRaf = requestAnimationFrame(tick);
+      };
+      winAnimRaf = requestAnimationFrame(tick);
+    }
+
+    // Win detection
+    const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    function checkWinAt(r, c, color) {
+      const n = state.size;
+      for (const [dr, dc] of DIRS) {
+        const line = [{ r, c }];
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < n && nc >= 0 && nc < n && state.board[nr][nc] === color) {
+          line.push({ r: nr, c: nc });
+          nr += dr; nc += dc;
+        }
+        nr = r - dr; nc = c - dc;
+        while (nr >= 0 && nr < n && nc >= 0 && nc < n && state.board[nr][nc] === color) {
+          line.unshift({ r: nr, c: nc });
+          nr -= dr; nc -= dc;
+        }
+        if (line.length >= 5) return line;
+      }
+      return null;
+    }
+
+    // Place a move
+    function placeStone(r, c, fromAi = false) {
+      if (state.gameOver) return;
+      if (state.aiThinking && !fromAi) return;
+      if (r < 0 || r >= state.size || c < 0 || c >= state.size) return;
+      if (state.board[r][c] !== 0) return;
+
+      const color = state.turn;
+      state.board[r][c] = color;
+      state.moves.push({ r, c, color });
+      savedSnapshot = null;
+      playWoodClick(color === BLACK);
+
+      const line = checkWinAt(r, c, color);
+      if (line) {
+        state.gameOver = true;
+        state.winnerColor = color;
+        state.winLine = line;
+        const winnerOwner = ownerOfColor(color);
+        state.stats[winnerOwner] = (state.stats[winnerOwner] || 0) + 1;
+        savePrefs();
+        updateUI();
+        startWinPulse();
+        playWinFanfare();
+        launchConfetti();
+        setTimeout(() => showWinModal(winnerOwner), 480);
+        return;
+      }
+
+      if (state.moves.length >= state.size * state.size) {
+        state.gameOver = true;
+        state.winnerColor = 0;
+        state.winLine = [];
+        updateUI();
+        drawBoard();
+        playDrawChime();
+        setTimeout(() => showWinModal('draw'), 350);
+        return;
+      }
+
+      state.turn = color === BLACK ? WHITE : BLACK;
+      updateUI();
+      drawBoard();
+      maybeTriggerAi();
+    }
+
+    // Win Modal + Confetti
+    function showWinModal(winnerOwner) {
+      const { left, right } = getPlayers();
+      winAvatars.innerHTML = '';
+
+      if (winnerOwner === 'draw') {
+        winCrown.textContent = '🤝';
+        const img1 = document.createElement('img');
+        img1.src = AVATARS[left];
+        img1.alt = displayName(left);
+        img1.className = 'win-avatar-img draw-pair';
+        winAvatars.appendChild(img1);
+
+        if (right === 'bot') {
+          const b = document.createElement('div');
+          b.className = 'win-bot-circle';
+          b.style.width = '82px';
+          b.style.height = '82px';
+          b.innerHTML = BOT_SVG;
+          winAvatars.appendChild(b);
+        } else {
+          const img2 = document.createElement('img');
+          img2.src = AVATARS[right];
+          img2.alt = displayName(right);
+          img2.className = 'win-avatar-img draw-pair';
+          winAvatars.appendChild(img2);
+        }
+        winTitle.textContent = '무승부!';
+        winSub.textContent = '둘 다 정말 잘했어요! 한판 더 할까요?';
+      } else if (winnerOwner === 'bot') {
+        winCrown.textContent = '🤖';
+        const b = document.createElement('div');
+        b.className = 'win-bot-circle';
+        b.innerHTML = BOT_SVG;
+        winAvatars.appendChild(b);
+        winTitle.textContent = '컴퓨터 승리!';
+        winSub.textContent = '아쉬워요! 다시 도전해 볼까요?';
+      } else {
+        winCrown.textContent = '🏆';
+        const img = document.createElement('img');
+        img.src = AVATARS[winnerOwner];
+        img.alt = displayName(winnerOwner);
+        img.className = 'win-avatar-img';
+        winAvatars.appendChild(img);
+        winTitle.textContent = `${displayName(winnerOwner)} 승리!`;
+        winSub.textContent = `멋져요! 5개를 나란히 연결했어요!`;
+      }
+
+      winScoreStrip.textContent = `${displayName(left)} ${state.stats[left] || 0}승  :  ${displayName(right)} ${state.stats[right] || 0}승`;
+      winModal.classList.add('show');
+    }
+
+    let confettiParticles = [];
+    let confettiRaf = null;
+    function launchConfetti() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      confettiCanvas.width = w;
+      confettiCanvas.height = h;
+      const colors = ['#FF5D5D', '#FFC93C', '#4ECDC4', '#5B9BFF', '#FF85C0', '#7AE582', '#FF9F1C'];
+      confettiParticles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * w,
+        y: -20 - Math.random() * h * 0.45,
+        vx: (Math.random() - 0.5) * 3.8,
+        vy: 2.6 + Math.random() * 4.4,
+        size: 6 + Math.random() * 7,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        shape: Math.random() > 0.35 ? 'rect' : 'circle'
+      }));
+
+      const started = performance.now();
+      const tick = (now) => {
+        cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = 0;
+        for (const p of confettiParticles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.rot += p.vrot;
+          if (p.y < h + 30) alive++;
+          cctx.save();
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+          cctx.fillStyle = p.color;
+          if (p.shape === 'rect') {
+            cctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+          } else {
+            cctx.beginPath();
+            cctx.arc(0, 0, p.size * 0.4, 0, Math.PI * 2);
+            cctx.fill();
+          }
+          cctx.restore();
+        }
+        if (alive > 0 && now - started < 5200) {
+          confettiRaf = requestAnimationFrame(tick);
+        } else {
+          stopConfetti();
+        }
+      };
+      cancelAnimationFrame(confettiRaf);
+      confettiRaf = requestAnimationFrame(tick);
+    }
+
+    function stopConfetti() {
+      cancelAnimationFrame(confettiRaf);
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = [];
+    }
+
+    // Friendly Gomoku AI (쉬움 / 보통 / 어려움)
+    function maybeTriggerAi() {
+      if (state.mode !== 'ai' || state.gameOver) return;
+      if (ownerOfColor(state.turn) !== 'bot') return;
+      state.aiThinking = true;
+      updateUI();
+      clearTimeout(aiTimer);
+      aiTimer = setTimeout(() => {
+        if (state.mode !== 'ai' || state.gameOver || ownerOfColor(state.turn) !== 'bot') {
+          state.aiThinking = false;
+          updateUI();
+          return;
+        }
+        const move = pickAiMove();
+        state.aiThinking = false;
+        if (move) placeStone(move.r, move.c, true);
+      }, 320);
+    }
+
+    function getCandidateMoves(radius = 2) {
+      const n = state.size;
+      if (state.moves.length === 0) {
+        const mid = Math.floor(n / 2);
+        return [{ r: mid, c: mid }];
+      }
+      const seen = new Uint8Array(n * n);
+      const out = [];
+      for (const m of state.moves) {
+        for (let dr = -radius; dr <= radius; dr++) {
+          for (let dc = -radius; dc <= radius; dc++) {
+            const nr = m.r + dr;
+            const nc = m.c + dc;
+            if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+            if (state.board[nr][nc] !== 0) continue;
+            const idx = nr * n + nc;
+            if (seen[idx]) continue;
+            seen[idx] = 1;
+            out.push({ r: nr, c: nc });
+          }
+        }
+      }
+      return out;
+    }
+
+    function linePatternScore(r, c, color) {
+      const n = state.size;
+      let total = 0;
+      let openThrees = 0;
+      let fours = 0;
+
+      for (const [dr, dc] of DIRS) {
+        let count = 1;
+        let openEnds = 0;
+
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < n && nc >= 0 && nc < n && state.board[nr][nc] === color) {
+          count++; nr += dr; nc += dc;
+        }
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n && state.board[nr][nc] === 0) openEnds++;
+
+        nr = r - dr; nc = c - dc;
+        while (nr >= 0 && nr < n && nc >= 0 && nc < n && state.board[nr][nc] === color) {
+          count++; nr -= dr; nc -= dc;
+        }
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n && state.board[nr][nc] === 0) openEnds++;
+
+        if (count >= 5) {
+          total += 1000000;
+        } else if (count === 4) {
+          if (openEnds === 2) total += 80000;
+          else if (openEnds === 1) { total += 14000; fours++; }
+        } else if (count === 3) {
+          if (openEnds === 2) { total += 6500; openThrees++; }
+          else if (openEnds === 1) total += 650;
+        } else if (count === 2) {
+          if (openEnds === 2) total += 420;
+          else if (openEnds === 1) total += 65;
+        } else if (count === 1 && openEnds === 2) {
+          total += 18;
+        }
+      }
+
+      if (openThrees >= 2) total += 26000;
+      if (fours >= 1 && openThrees >= 1) total += 55000;
+      if (fours >= 2) total += 65000;
+      return total;
+    }
+
+    function evaluateCell(r, c, aiColor, oppColor, atkWeight, defWeight) {
+      const center = (state.size - 1) / 2;
+      const distCenter = Math.hypot(r - center, c - center);
+      const centerBonus = Math.max(0, 12 - distCenter * 1.4);
+
+      state.board[r][c] = aiColor;
+      const atk = linePatternScore(r, c, aiColor);
+      state.board[r][c] = oppColor;
+      const def = linePatternScore(r, c, oppColor);
+      state.board[r][c] = 0;
+
+      return atk * atkWeight + def * defWeight + centerBonus;
+    }
+
+    function pickAiMove() {
+      const aiColor = state.turn;
+      const oppColor = aiColor === BLACK ? WHITE : BLACK;
+      const cands = getCandidateMoves(state.aiDiff === 'easy' ? 1 : 2);
+      if (cands.length === 0) return null;
+
+      // Always take immediate 5-in-a-row win
+      for (const m of cands) {
+        state.board[m.r][m.c] = aiColor;
+        const win = checkWinAt(m.r, m.c, aiColor);
+        state.board[m.r][m.c] = 0;
+        if (win) return m;
+      }
+
+      if (state.aiDiff === 'easy') {
+        // Friendly easy AI: block opponent 4s ~60% of the time, playful randomness
+        const scored = cands.map((m) => ({
+          ...m,
+          score: evaluateCell(m.r, m.c, aiColor, oppColor, 1.0, Math.random() < 0.65 ? 0.95 : 0.25)
+            + Math.random() * 1400
+        }));
+        scored.sort((a, b) => b.score - a.score);
+        const topK = Math.min(4, scored.length);
+        return scored[Math.floor(Math.random() * topK)];
+      }
+
+      // Block immediate opponent win on Medium & Hard
+      for (const m of cands) {
+        state.board[m.r][m.c] = oppColor;
+        const oppWin = checkWinAt(m.r, m.c, oppColor);
+        state.board[m.r][m.c] = 0;
+        if (oppWin) return m;
+      }
+
+      if (state.aiDiff === 'medium') {
+        const scored = cands.map((m) => ({
+          ...m,
+          score: evaluateCell(m.r, m.c, aiColor, oppColor, 1.08, 0.96) + Math.random() * 220
+        }));
+        scored.sort((a, b) => b.score - a.score);
+        return scored[0];
+      }
+
+      // Hard AI: sharp scoring + 1-ply opponent threat lookahead on top 8 candidates
+      const ranked = cands.map((m) => ({
+        ...m,
+        score: evaluateCell(m.r, m.c, aiColor, oppColor, 1.12, 1.04)
+      }));
+      ranked.sort((a, b) => b.score - a.score);
+      const top = ranked.slice(0, 8);
+      let best = top[0];
+      let bestVal = -Infinity;
+
+      for (const m of top) {
+        state.board[m.r][m.c] = aiColor;
+        let oppMax = 0;
+        const replies = getCandidateMoves(1);
+        for (const rm of replies) {
+          state.board[rm.r][rm.c] = oppColor;
+          const sc = linePatternScore(rm.r, rm.c, oppColor);
+          state.board[rm.r][rm.c] = 0;
+          if (sc > oppMax) oppMax = sc;
+        }
+        state.board[m.r][m.c] = 0;
+        const finalVal = m.score - oppMax * 0.42 + Math.random() * 15;
+        if (finalVal > bestVal) {
+          bestVal = finalVal;
+          best = m;
+        }
+      }
+      return best;
+    }
+
+    // Pointer / Tap-to-Intersection Mapping
+    function getCellFromPointer(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+      const { pad, step, n } = getBoardMetrics();
+      const c = Math.round((x - pad) / step);
+      const r = Math.round((y - pad) / step);
+      if (r < 0 || r >= n || c < 0 || c >= n) return null;
+      const dist = Math.hypot(x - (pad + c * step), y - (pad + r * step));
+      if (dist > step * 0.62) return null;
+      return { r, c };
+    }
+
+    canvas.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      ensureAudio();
+      const cell = getCellFromPointer(ev);
+      if (cell) placeStone(cell.r, cell.c, false);
+    });
+
+    canvas.addEventListener('pointermove', (ev) => {
+      if (ev.pointerType !== 'mouse') return;
+      const cell = getCellFromPointer(ev);
+      const prev = state.hoverCell;
+      if ((cell && !prev) || (!cell && prev) || (cell && prev && (cell.r !== prev.r || cell.c !== prev.c))) {
+        state.hoverCell = cell;
+        drawBoard();
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      if (state.hoverCell) {
+        state.hoverCell = null;
+        drawBoard();
+      }
+    });
+
+    // Controls
+    undoBtn.addEventListener('click', () => {
+      if (state.moves.length === 0) return;
+      clearTimeout(aiTimer);
+      state.aiThinking = false;
+      stopConfetti();
+      winModal.classList.remove('show');
+
+      if (state.gameOver && state.winnerColor !== 0) {
+        const prevWinner = ownerOfColor(state.winnerColor);
+        state.stats[prevWinner] = Math.max(0, (state.stats[prevWinner] || 0) - 1);
+        savePrefs();
+      }
+
+      const popOne = () => {
+        const m = state.moves.pop();
+        if (m) state.board[m.r][m.c] = 0;
+        return m;
+      };
+
+      if (state.mode === 'ai') {
+        const last = popOne();
+        if (last && ownerOfColor(last.color) === 'bot' && state.moves.length > 0) {
+          popOne();
+        } else if (last && ownerOfColor(last.color) !== 'bot') {
+          // Human moved last (e.g. human just won or AI still thinking) -> already popped human move
+        }
+      } else {
+        popOne();
+      }
+
+      state.gameOver = false;
+      state.winnerColor = 0;
+      state.winLine = [];
+      if (state.moves.length > 0) {
+        state.turn = state.moves[state.moves.length - 1].color === BLACK ? WHITE : BLACK;
+      } else {
+        state.turn = BLACK;
+      }
+      playUndoPop();
+      updateUI();
+      drawBoard();
+      showToast('한 수 물렀어요!', null, null, 1300);
+    });
+
+    newGameBtn.addEventListener('click', () => {
+      if (state.moves.length > 0 && !state.gameOver) {
+        savedSnapshot = {
+          board: state.board.map((row) => row.slice()),
+          moves: state.moves.map((m) => ({ ...m })),
+          turn: state.turn
+        };
+        resetBoard(false);
+        showToast('새 게임을 시작했어요!', '되돌리기', () => {
+          if (!savedSnapshot) return;
+          state.board = savedSnapshot.board;
+          state.moves = savedSnapshot.moves;
+          state.turn = savedSnapshot.turn;
+          state.gameOver = false;
+          savedSnapshot = null;
+          updateUI();
+          drawBoard();
+          maybeTriggerAi();
+        }, 3800);
+      } else {
+        resetBoard(true);
+      }
+    });
+
+    swapBtn.addEventListener('click', () => {
+      const { left, right } = getPlayers();
+      state.blackOwner = state.blackOwner === left ? right : left;
+      resetBoard(true);
+      showToast(`${displayName(state.blackOwner)}님이 흑돌로 먼저 둬요!`, null, null, 1800);
+    });
+
+    soundBtn.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      savePrefs();
+      updateUI();
+      if (state.soundOn) playUndoPop();
+    });
+
+    modePvpBtn.addEventListener('click', () => {
+      if (state.mode === 'pvp') return;
+      state.mode = 'pvp';
+      state.blackOwner = 'jiho';
+      resetBoard(true);
+    });
+
+    modeAiBtn.addEventListener('click', () => {
+      if (state.mode === 'ai') return;
+      state.mode = 'ai';
+      state.blackOwner = state.humanKid;
+      resetBoard(true);
+    });
+
+    pickJihoBtn.addEventListener('click', () => {
+      if (state.humanKid === 'jiho') return;
+      state.humanKid = 'jiho';
+      state.blackOwner = 'jiho';
+      resetBoard(true);
+    });
+
+    pickJaehaBtn.addEventListener('click', () => {
+      if (state.humanKid === 'jaeha') return;
+      state.humanKid = 'jaeha';
+      state.blackOwner = 'jaeha';
+      resetBoard(true);
+    });
+
+    function setDiff(d) {
+      state.aiDiff = d;
+      updateUI();
+    }
+    diffEasyBtn.addEventListener('click', () => setDiff('easy'));
+    diffMedBtn.addEventListener('click', () => setDiff('medium'));
+    diffHardBtn.addEventListener('click', () => setDiff('hard'));
+
+    size13Btn.addEventListener('click', () => {
+      if (state.size === 13) return;
+      state.size = 13;
+      savePrefs();
+      resetBoard(true);
+    });
+
+    size15Btn.addEventListener('click', () => {
+      if (state.size === 15) return;
+      state.size = 15;
+      savePrefs();
+      resetBoard(true);
+    });
+
+    resetScoreBtn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now > resetConfirmUntil) {
+        resetConfirmUntil = now + 3500;
+        showToast('점수를 초기화하려면 한 번 더 눌러주세요!', null, null, 3200);
+        return;
+      }
+      resetConfirmUntil = 0;
+      state.stats = { ...DEFAULT_STATS };
+      savePrefs();
+      updateUI();
+      showToast('누적 점수를 초기화했어요.', null, null, 1800);
+    });
+
+    viewBoardBtn.addEventListener('click', () => {
+      winModal.classList.remove('show');
+    });
+
+    playAgainBtn.addEventListener('click', () => {
+      resetBoard(true);
+    });
+
+    // Quick swap black/white by tapping player card in PvP
+    cardLeft.addEventListener('click', () => {
+      if (state.moves.length === 0 && !state.gameOver) {
+        const { left } = getPlayers();
+        if (state.blackOwner !== left) {
+          state.blackOwner = left;
+          updateUI();
+          showToast(`${displayName(left)}님이 먼저 둬요!`, null, null, 1500);
+        }
+      }
+    });
+    cardRight.addEventListener('click', () => {
+      if (state.moves.length === 0 && !state.gameOver) {
+        const { right } = getPlayers();
+        if (state.blackOwner !== right) {
+          state.blackOwner = right;
+          updateUI();
+          maybeTriggerAi();
+          showToast(`${displayName(right)}님이 먼저 둬요!`, null, null, 1500);
+        }
+      }
+    });
+
+    // Init
+    loadSaved();
+    resetBoard(true);
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Safe Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      const isSecureLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (location.protocol === 'https:' || isSecureLocal) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    }
+  })();
+  </script>
+</body>
+</html>
